@@ -1,14 +1,17 @@
 # home-site
 
-The home page served from `/var/www/html`, including the scroll-to-Snake game.
+The home page served from `/var/www/html`, the Snake page, and the stylesheet every page on scratchbuild.net shares.
 
 Everything under `site/` is published. Everything else in the repo is never deployed.
 
-- `site/index.html`: the home page (lake intro, themes, and the Snake stage markup and styles)
+- `site/index.html`: the home page (sheet 1): the parts list and the build log of the four builds
+- `site/assets/home.js`: the home page's live readouts, each read from that build's own public API (`—` if a request fails)
+- `site/assets/workbench.css`: the shared "Workbench" design: fonts, the paper and blueprint themes, header, build sheet, panels, readouts and footer. Also loaded by whos-hacking-me, the-ai-cve-patch-apocalypse and family-photos as `/assets/workbench.css`, so a change here changes every page
+- `site/snake/index.html`: the Snake page (sheet 5), at `/snake/`
 - `site/snake/snake.js`: the Snake game, built on [LittleJS](https://github.com/KilledByAPixel/LittleJS) (MIT, see `site/snake/LITTLEJS-LICENSE.txt`)
-- `site/snake/littlejs.min.js`: the LittleJS engine, loaded on first scroll
+- `site/snake/littlejs.min.js`: the LittleJS engine
 - `server/`: the Snake top-5 leaderboard backend (not part of `site/`, so `deploy.sh` never publishes it)
-- `site/lake.jpg`, `site/favicon.*`, `site/apple-touch-icon.png`: page assets
+- `site/favicon.*`, `site/apple-touch-icon.png`: icons. `site/lake.jpg` is the old home page's photo, no longer used
 
 ## Deploy
 
@@ -27,7 +30,7 @@ How it works:
 
 ## Leaderboard backend
 
-The top 5 beside the Snake board is shared by every visitor. Players enter 3-letter initials when a score makes the board, and each set of initials keeps only its best score.
+The top 5 beside the Snake board (and the home page's "high score to beat") is shared by every visitor. Players enter 3-letter initials when a score makes the board, and each set of initials keeps only its best score.
 
 - `server/app.py`: a small Flask app (`snake-scores` systemd service on 127.0.0.1:5003). Scores are kept in `/opt/snake-scores/scores.db`.
 - nginx proxies `/snake/api/` to it with a per-visitor rate limit (`server/nginx-snake-scores*.conf`).
