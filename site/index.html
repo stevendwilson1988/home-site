@@ -3,531 +3,208 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Steve Wilson</title>
+<title>scratchbuild.net · Steve Wilson</title>
+<meta name="description" content="Things built from scratch by Steve Wilson: a live log of who's attacking this server, a tracker for the AI-era CVE flood, colorized family photos, and a game of Snake.">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#12305a">
-<script>
-  // Pick the scroll-to-Snake theme before first paint: random, never the same twice in a row; ?theme=name forces one.
-  (function () {
-    var themes = ["wash", "night", "frost", "shore"], theme, last;
-    try { theme = new URLSearchParams(location.search).get("theme"); } catch (e) {}
-    if (themes.indexOf(theme) < 0) {
-      try { last = localStorage.getItem("home-theme"); } catch (e) {}
-      var pool = themes.filter(function (t) { return t !== last; });
-      theme = pool[Math.floor(Math.random() * pool.length)];
-      try { localStorage.setItem("home-theme", theme); } catch (e) {}
-    }
-    document.documentElement.dataset.theme = theme;
-  })();
-</script>
+<meta name="theme-color" content="#F4F0E6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@500;700&family=Nunito:wght@400;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/workbench.css">
 <style>
-  /* Layout: full-bleed mountain-lake photo; the site title sits in the sky, then the site links draw in below it. */
-  *, *::before, *::after { box-sizing: border-box; }
-  :root {
-    --sky: #12305a;
-    --ink: #ffffff;
-    --shade: rgba(8, 22, 48, 0.55);
-    --chip: rgba(8, 22, 48, 0.4);
-    --chip-hover: rgba(8, 22, 48, 0.62);
-    --display: "Comfortaa", "Varela Round", "Nunito", system-ui, sans-serif;
-    --body: "Nunito", system-ui, sans-serif;
-    --ease-draw: cubic-bezier(.55,.1,.3,1);
-    --ease-rise: cubic-bezier(.2,.8,.2,1);
-    color-scheme: dark;
-  }
-  html, body { height: 100%; }
-  body {
+  .hero { padding: 64px 0; }
+  .hero-title-block { display: inline-flex; flex-direction: column; gap: 6px; max-width: 100%; }
+  /* Dimension line: tick, line, label, line, tick, spanning the title's width */
+  .dimension { display: flex; align-items: center; gap: 10px; font: 13px var(--mono); color: var(--muted); }
+  .dimension .line { flex: 1; height: 1px; background: var(--rule); }
+  .dimension .tick { flex: none; width: 1.5px; height: 14px; background: var(--rule); }
+  .hero h1 {
     margin: 0;
-    background: var(--sky);
-    color: var(--ink);
-    font-family: var(--body);
-    overflow-x: hidden;
-    padding-left: max(16px, env(safe-area-inset-left, 0px));
-    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    font: 700 clamp(36px, 8vw, 112px)/1 var(--display);
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
   }
-  #scene {
-    position: fixed; inset: -2%;
-    background: var(--sky) url("/lake.jpg") center 45% / cover no-repeat;
-    animation: drift 40s ease-in-out infinite alternate;
-    transform-origin: 50% 40%;
+  .hero-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 64px; margin-top: 44px; }
+  .definition { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .definition .word { display: flex; align-items: baseline; gap: 12px; margin: 0; }
+  .definition .word b { font: 700 26px var(--display); }
+  .definition .word i { font: normal 13px var(--mono); color: var(--muted); }
+  .definition p { margin: 0; font-size: 19px; line-height: 1.55; color: var(--text); }
+  .stamp {
+    margin-top: 14px; display: inline-block; transform: rotate(-3deg);
+    padding: 8px 14px; border: 2px solid var(--accent); border-radius: 4px;
+    color: var(--accent); font: 500 13px var(--mono); letter-spacing: .12em;
   }
-  @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.08) translateX(-0.8%); } }
+  .parts { flex: 1 1 420px; min-width: 0; padding: 20px 24px; }
+  .parts h2 { margin: 0 0 8px; font: 500 12px var(--mono); letter-spacing: .12em; color: var(--muted); }
+  .parts ol { list-style: none; margin: 0; padding: 0; }
+  .parts a {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+    min-height: 48px; padding: 4px 0;
+    border-bottom: 1px dashed var(--row);
+    color: var(--ink); text-decoration: none;
+  }
+  .parts li:last-child a { border-bottom: 0; }
+  .parts a:hover { background: var(--hover); }
+  .parts a:hover .t { text-decoration: underline; }
+  .parts .n { font: 13px var(--mono); color: var(--muted); }
+  .parts .t { font-weight: 500; }
+  .parts .s { font: 12px var(--mono); color: var(--muted); letter-spacing: .04em; }
+  .parts .s.is-live { color: var(--accent); }
 
-  /* Gentle darkening behind the name and links so white text holds up against white clouds. */
-  .halo {
-    position: fixed; left: 0; right: 0; top: 0; height: 80%;
-    background: radial-gradient(ellipse 65% 55% at 50% 40%, rgba(8, 22, 48, 0.34), transparent 72%);
-    pointer-events: none;
-  }
-
-  main {
-    position: relative;
-    min-height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(1.8rem, 5vh, 3rem);
-    padding-block: 20vh 6rem;
-  }
-  /* Hero: site title, byline, tagline. Static, no animation. */
-  .hero { position: relative; text-align: center; max-width: 100%; }
-  /* Soft dark scrim so the text holds up where it crosses white cloud. Fades out with no visible edge. */
-  .hero::before {
-    content: "";
-    position: absolute; top: -32%; bottom: -32%; z-index: -1;
-    left: 50%; width: min(100vw, 128%); translate: -50% 0;   /* never wider than the screen */
-    background: radial-gradient(closest-side, rgba(8, 22, 48, 0.6), rgba(8, 22, 48, 0.55) 55%, rgba(8, 22, 48, 0.3) 78%, transparent);
-    pointer-events: none;
-  }
-  .hero-title {
-    margin: 0;
-    font: 700 clamp(3rem, 9vw, 8rem) / 1 "Space Grotesk", system-ui, sans-serif;
-    letter-spacing: -0.03em;
-    color: #ffffff;
-  }
-  .hero-by {
-    margin: 20px 0 0;
-    font: 500 clamp(1.125rem, 2vw, 1.625rem) "Space Grotesk", system-ui, sans-serif;
-    color: #bcd6f7;
-  }
-  .hero-tag {
-    margin: 44px 0 0;
-    font: italic 400 clamp(1rem, 1.4vw, 1.25rem) "Inter", system-ui, sans-serif;
-    color: #e6eef9;
-  }
-
-  /* Site links: same draw-then-fill lettering, set in pills. */
-  nav ul {
-    list-style: none; margin: 0; padding: 0;
-    display: flex; flex-wrap: wrap; justify-content: center;
-    gap: 0.75rem 0.9rem;
-    max-width: 860px;
-  }
-  nav a {
-    position: relative;
-    display: block;
-    padding: 0.7rem 1.25rem;
-    border-radius: 999px;
-    color: var(--ink);
-    text-decoration: none;
-    filter: drop-shadow(0 2px 6px rgba(8, 22, 48, 0.35));
-    transition: transform .25s var(--ease-rise);
-  }
-  nav a::before {
-    content: "";
-    position: absolute; inset: 0;
-    border-radius: inherit;
-    background: var(--chip);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    opacity: 0;
-    transform: scale(0.92);
-    transition: background .25s ease;
-  }
-  nav a:hover::before { background: var(--chip-hover); }
-  nav a:hover { transform: translateY(-2px); }
-  nav a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  nav svg { display: block; height: 1.15rem; overflow: visible; position: relative; }
-  nav text {
-    font-family: var(--display);
-    font-weight: 700;
-    font-size: 40px;
-    fill: var(--ink);
-    fill-opacity: 0;
-    stroke: var(--ink);
-    stroke-width: 1;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  nav li { opacity: 0; }
-  .play nav li { animation: rise 1.1s var(--ease-rise) forwards, appear .5s ease forwards; animation-delay: var(--d); }
-  .play nav a::before { animation: chip .9s var(--ease-rise) forwards; animation-delay: calc(var(--d) + .35s); }
-  .play nav text {
-    animation: draw 1.1s var(--ease-draw) forwards, fill-sm .7s ease forwards;
-    animation-delay: var(--d), calc(var(--d) + .6s);
-  }
-
-  @keyframes draw { to { stroke-dashoffset: 0; } }
-  @keyframes fill-sm { from { fill-opacity: 0; } to { fill-opacity: 1; stroke-width: 0.2; } }
-  @keyframes rise { from { transform: translateY(14px); } to { transform: translateY(0); } }
-  @keyframes appear { to { opacity: 1; } }
-  @keyframes chip { to { opacity: 1; transform: scale(1); } }
-
-  #replay {
-    position: fixed;
-    right: calc(16px + env(safe-area-inset-right, 0px));
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    font: 600 0.85rem var(--body);
-    color: var(--ink);
-    background: var(--chip);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 999px;
-    padding: 0.55rem 1rem;
-    cursor: pointer;
-    backdrop-filter: blur(6px);
-  }
-  #replay:hover { background: var(--chip-hover); }
-  #replay:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-
-  /* Scroll down: the lake washes out to white and a game of Snake rises into the foreground.
-     snake.js drives --wash, --reveal-copy, --reveal-board and --cue (0..1) from scroll position. */
-  :root { --wash: 0; --reveal-copy: 0; --reveal-board: 0; --cue: 1; --navy: #12305a; --navy-soft: #4f6a8f; }
-
-  /* Themes, one picked at random per load by the script in <head>. "wash" is the original look and the
-     fallback. snake.js reads --snake, --snake-head, --food and --grid when the game starts. */
-  :root, :root[data-theme="wash"] {
-    --wash-bg: #fff;
-    --stage-ink: var(--navy); --stage-soft: var(--navy-soft); --best: var(--stage-ink);
-    --board-bg: #f4f7fb; --grid: #ebf0f7;
-    --board-ring: 0 0 0 1px rgba(18, 48, 90, .08);
-    --board-shadow: 0 40px 80px -40px rgba(18, 48, 90, .45), 0 12px 24px -12px rgba(18, 48, 90, .18);
-    --snake: #7d9cc4; --snake-head: #12305a; --food: #ef7b54;
-    --overlay: rgba(244, 247, 251, .62);
-    --btn-bg: var(--navy); --btn-ink: #fff; --btn-hover: #1b4278;
-    --kbd-bg: #fff; --kbd-border: #d5deea; --kbd-ink: inherit;
-  }
-
-  /* Night Dive: the lake sinks into deep water. */
-  :root[data-theme="night"] {
-    --wash-bg: #0b1a33;
-    --stage-ink: #ffffff; --stage-soft: #9fb6d6; --best: #ffb27a;
-    --board-bg: #13284a; --grid: rgba(159, 182, 214, .07);
-    --board-ring: 0 0 0 1px rgba(159, 182, 214, .22);
-    --board-shadow: 0 40px 80px -40px rgba(0, 0, 0, .6);
-    --snake: #5fd3c4; --snake-head: #a8f0e6; --food: #ffb27a;
-    --overlay: rgba(19, 40, 74, .62);
-    --btn-bg: #5fd3c4; --btn-ink: #0b1a33; --btn-hover: #7fe0d3;
-    --kbd-bg: #13284a; --kbd-border: rgba(159, 182, 214, .3); --kbd-ink: #fff;
-  }
-  :root[data-theme="night"] #scene { translate: 0 calc(var(--wash) * -4vh); }
-
-  /* Frosted Lake: the photo blurs behind a dark tint and the board is frosted glass. */
-  :root[data-theme="frost"] {
-    --wash-bg: rgba(8, 22, 48, .5);
-    --stage-ink: #fff; --stage-soft: #dbe5f2; --best: #fff;
-    --board-bg: rgba(8, 22, 48, .55); --grid: rgba(255, 255, 255, .06);
-    --board-ring: 0 0 0 1px rgba(255, 255, 255, .3);
-    --board-shadow: 0 40px 80px -40px rgba(0, 0, 0, .55);
-    --snake: #ffffff; --snake-head: #ffffff; --food: #ffc861;
-    --overlay: rgba(8, 22, 48, .45);
-    --btn-bg: #fff; --btn-ink: #12305a; --btn-hover: #e3ecf7;
-    --kbd-bg: rgba(255, 255, 255, .12); --kbd-border: rgba(255, 255, 255, .3); --kbd-ink: #fff;
-  }
-  :root[data-theme="frost"] #scene { filter: blur(calc(var(--wash) * 14px)); }
-  :root[data-theme="frost"] .play-board-wrap { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-  :root[data-theme="frost"] .play-copy { text-shadow: 0 1px 14px rgba(8, 22, 48, .55); }
-
-  /* Shore: a solid panel with a mountain-ridge top edge slides up over the full-color photo as you scroll. */
-  :root[data-theme="shore"] {
-    --stage-ink: #12305a; --stage-soft: #5a6b80; --best: #12305a;
-    --board-bg: #ffffff; --grid: rgba(18, 48, 90, .05);
-    --board-ring: 0 0 0 1px rgba(18, 48, 90, .1);
-    --board-shadow: 0 40px 80px -40px rgba(18, 48, 90, .4);
-    --snake: #12305a; --snake-head: #2a5a8e; --food: #c4552f;
-    --overlay: rgba(255, 255, 255, .62);
-    --btn-bg: var(--navy); --btn-ink: #fff; --btn-hover: #1b4278;
-    --kbd-bg: #fff; --kbd-border: #d5deea; --kbd-ink: inherit;
-  }
-  :root[data-theme="shore"] #wash { display: none; }
-  :root[data-theme="shore"] #play-runway {
-    background: #f5f1ea;
-    margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
-    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
-  }
-  :root[data-theme="shore"] #play-runway::before {
-    content: ""; position: absolute; left: 0; right: 0;
-    top: -12vh; height: calc(12vh + 1px);   /* 1px overlap so no seam shows against the panel */
-    background: #f5f1ea;
-    clip-path: polygon(0 100%, 0 62%, 12% 30%, 24% 58%, 38% 4%, 52% 50%, 64% 22%, 80% 66%, 92% 36%, 100% 52%, 100% 100%);
-  }
-
-  #wash {
-    position: fixed; inset: 0; z-index: 2;
-    background: var(--wash-bg);
-    opacity: var(--wash);
-    pointer-events: none;
-  }
-  main { z-index: 1; }
-  #replay { z-index: 1; transition: opacity .4s ease; }
-  .lights-on #replay { opacity: 0; pointer-events: none; }
-  #play-runway { position: relative; z-index: 3; height: 150vh; }
-  .play-stage {
-    position: sticky; top: 0;
-    height: 100vh; height: 100svh;
-    display: flex; align-items: center; justify-content: center;
-    gap: clamp(2rem, 6vw, 5.5rem);
-    color: var(--stage-ink);
-    --board: min(600px, calc(100svh - 120px), calc(100vw - 440px));
-  }
-  .play-copy {
-    width: 260px;
-    opacity: var(--reveal-copy);
-    transform: translateY(calc((1 - var(--reveal-copy)) * 40px));
-  }
-  .play-kicker {
-    margin: 0 0 .6rem;
-    font: 600 .78rem var(--body);
-    letter-spacing: .18em; text-transform: uppercase;
-    color: var(--stage-soft);
-  }
-  .play-copy h2 {
-    margin: 0 0 .9rem;
-    font: 700 clamp(2.4rem, 5vw, 3.6rem) / 1 var(--display);
-    letter-spacing: -.01em;
-  }
-  .play-sub { margin: 0 0 1.6rem; font-size: 1.05rem; line-height: 1.5; color: var(--stage-soft); }
-  .play-score { display: flex; gap: 2.2rem; margin: 0 0 1.6rem; }
-  .play-score dt { font: 600 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--stage-soft); }
-  .play-score dd { margin: .2rem 0 0; font: 700 2rem / 1 var(--display); font-variant-numeric: tabular-nums; }
-  .play-score #snake-best { color: var(--best); }
-  .play-help { margin: 0; font-size: .9rem; line-height: 1.55; color: var(--stage-soft); }
-  .play-help kbd {
-    display: inline-block; min-width: 1.6em; padding: 0 .35em;
-    font: 600 .78rem/1.6 var(--body); text-align: center;
-    border: 1px solid var(--kbd-border); border-bottom-width: 2px; border-radius: 6px;
-    background: var(--kbd-bg); color: var(--kbd-ink);
-  }
-  .play-board-wrap {
-    position: relative;
-    flex: none;
-    width: var(--board); aspect-ratio: 1;
-    border-radius: 22px;
-    overflow: hidden;
-    background: var(--board-bg);
-    box-shadow: var(--board-ring), var(--board-shadow);
-    touch-action: pan-y;
-    opacity: var(--reveal-board);
-    transform: translateY(calc((1 - var(--reveal-board)) * 90px)) scale(calc(.94 + var(--reveal-board) * .06));
-  }
-  .play-board { position: absolute; inset: 0; }
-  .play-overlay {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1rem;
-    padding: 1.5rem; text-align: center;
-    background: var(--overlay);
-    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-    transition: opacity .45s ease var(--overlay-delay, 0s);
-  }
-  .is-playing .play-overlay { opacity: 0; pointer-events: none; transition-delay: 0s; }
-  #snake-msg { margin: 0; font: 700 1.15rem var(--display); color: var(--stage-ink); }
-  #snake-btn {
-    font: 700 1rem var(--display);
-    color: var(--btn-ink); background: var(--btn-bg);
-    border: 0; border-radius: 999px;
-    padding: .85rem 2rem; min-height: 48px;
-    cursor: pointer;
-    box-shadow: 0 10px 24px -10px rgba(18, 48, 90, .7);
-    transition: transform .2s var(--ease-rise), background .2s ease;
-  }
-  #snake-btn:hover { background: var(--btn-hover); transform: translateY(-2px); }
-  #snake-btn:focus-visible { outline: 2px solid var(--btn-bg); outline-offset: 4px; }
-  #snake-btn:disabled { opacity: .5; cursor: default; transform: none; }
-
-  /* Top 5 leaderboard, shared by every visitor (snake.js fills it from /snake/api/scores). */
-  .play-top { margin: 0 0 1.6rem; max-width: 11rem; }
-  .play-top[hidden] { display: none; }
-  .play-top-title { margin: 0 0 .5rem; font: 600 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--stage-soft); }
-  .snake-top { list-style: none; margin: 0; padding: 0; text-align: left; font: 700 1rem / 1.55 var(--display); font-variant-numeric: tabular-nums; }
-  .snake-top li { display: grid; grid-template-columns: 1.4em 1fr auto; gap: .6rem; }
-  .snake-top .rank { color: var(--stage-soft); font-weight: 600; }
-  .snake-top .who { letter-spacing: .12em; }
-  .snake-top .empty { color: var(--stage-soft); font-weight: 600; }
-  .snake-top .is-you { color: var(--best); }
-  .snake-top .is-you .who::after { content: " ●"; font-size: .5em; vertical-align: middle; letter-spacing: 0; }
-  #snake-top-mini { display: none; }
-
-  #snake-initials { display: flex; flex-direction: column; align-items: center; gap: .45rem; }
-  #snake-initials[hidden] { display: none; }
-  #snake-initials label { font: 600 .72rem var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--stage-soft); }
-  .initials-row { display: flex; gap: .5rem; }
-  #snake-name {
-    width: 5.2ch; min-height: 48px; padding: 0 .4rem 0 .7rem;
-    font: 700 1.4rem var(--display); letter-spacing: .3em; text-transform: uppercase; text-align: center;
-    color: var(--stage-ink); background: var(--kbd-bg);
-    border: 1px solid var(--kbd-border); border-bottom-width: 2px; border-radius: 12px;
-  }
-  #snake-name:focus-visible { outline: 2px solid var(--btn-bg); outline-offset: 2px; }
-  #snake-initials button {
-    font: 700 1rem var(--display); min-height: 48px; padding: 0 1.3rem;
-    color: var(--stage-ink); background: transparent;
-    border: 2px solid var(--btn-bg); border-radius: 999px; cursor: pointer;
-  }
-  #snake-initials button:hover { background: var(--kbd-bg); }
-  #snake-initials button:focus-visible { outline: 2px solid var(--btn-bg); outline-offset: 3px; }
-  #snake-initials button:disabled { opacity: .5; cursor: default; }
-
-  #scroll-cue {
-    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 1;
-    display: flex; flex-direction: column; align-items: center; gap: .3rem;
-    font: 600 .8rem var(--body); letter-spacing: .14em; text-transform: uppercase;
-    color: var(--ink); text-shadow: 0 1px 6px rgba(8, 22, 48, .6);
-    transform: translateX(-50%);
-    opacity: var(--cue); pointer-events: none;
-  }
-  #scroll-cue > span { display: flex; flex-direction: column; align-items: center; gap: .3rem; opacity: 0; animation: appear 1s ease 3.6s forwards; }
-  #scroll-cue svg { animation: nudge 2.2s ease-in-out infinite; filter: drop-shadow(0 1px 4px rgba(8, 22, 48, .6)); }
-  @keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
-
-  @media (max-width: 860px) {
-    .play-stage {
-      flex-direction: column; gap: 1.1rem;
-      --board: min(560px, calc(100vw - 32px), calc(100svh - 230px));
-    }
-    .play-copy { width: var(--board); text-align: center; }
-    .play-copy h2 { font-size: 2.2rem; margin-bottom: .4rem; }
-    .play-sub, .play-help, .play-kicker { display: none; }
-    .play-score { justify-content: center; margin: 0; }
-    .play-score dd { font-size: 1.6rem; }
-    /* no room beside the board: the top 5 shows in the overlay between games instead */
-    .play-top { display: none; }
-    #snake-top-mini { display: block; width: min(10rem, 100%); font-size: .95rem; line-height: 1.45; }
-    #snake-top-mini:empty, #snake-initials:not([hidden]) ~ #snake-top-mini { display: none; }
-    .play-overlay { gap: .8rem; }
-  }
-
-  @media (max-width: 520px) {
-    main { padding-top: 14vh; }
-    /* 3rem is wider than a phone screen for "scratchbuild.net"; scale with the viewport so it fits on one line. */
-    .hero-title { font-size: clamp(2rem, 11.5vw, 3rem); }
-    /* the title spans the screen here, so the scrim is a soft full-width band instead of an oval */
-    .hero::before { top: -18%; bottom: -18%; background: linear-gradient(transparent, rgba(8, 22, 48, 0.5) 22%, rgba(8, 22, 48, 0.5) 78%, transparent); }
-    nav svg { height: 1rem; }
-    #scroll-cue { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #scene { animation: none; }
-    .play nav text, .play nav li, .play nav a::before { animation: none; }
-    nav text { fill-opacity: 1; stroke-dashoffset: 0 !important; stroke-width: 0.3; }
-    nav li, nav a::before { opacity: 1; transform: none; }
-    .play-copy, .play-board-wrap { transform: none; }
-    #scroll-cue > span { animation: none; opacity: 1; }
-    #scroll-cue svg { animation: none; }
-    :root[data-theme="night"] #scene { translate: none; }
-    :root[data-theme="frost"] #scene { filter: none; }
-    /* shore without the sliding panel: the panel color fades in, as the other themes do */
-    :root[data-theme="shore"] #wash { display: block; background: #f5f1ea; }
-    :root[data-theme="shore"] #play-runway { background: none; }
-    :root[data-theme="shore"] #play-runway::before { content: none; }
+  .log { display: flex; flex-direction: column; gap: 20px; padding-bottom: 72px; scroll-margin-top: 16px; }
+  .log .wb-section-head { margin-bottom: 0; padding-bottom: 8px; }
+  .build { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; scroll-margin-top: 16px; }
+  .build .wb-build-no { flex: 0 0 88px; font-size: 64px; }
+  .build-body { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .build-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .build h3 { margin: 0; font: 700 26px/1.2 var(--display); }
+  .build h3 a { display: inline-block; padding: 7px 0; color: var(--ink); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+  .build h3 a:hover { color: var(--link); }
+  .build p { margin: 0; color: var(--text); }
+  @media (max-width: 640px) {
+    .hero { padding: 40px 0 48px; }
+    .hero-cols { margin-top: 32px; }
+    .definition p { font-size: 17px; }
+    .stamp { font-size: 12px; letter-spacing: .1em; }
+    .parts { padding: 16px 18px; }
+    .build .wb-build-no { flex-basis: auto; font-size: 48px; }
   }
 </style>
 </head>
-<body>
-<div id="scene" role="img" aria-label="A mountain reflected in a still lake under a blue sky with white clouds"></div>
-<div class="halo" aria-hidden="true"></div>
-<main id="stage">
-  <header class="hero">
-    <h1 class="hero-title">scratchbuild.net</h1>
-    <p class="hero-by">by Steve Wilson</p>
-    <p class="hero-tag">The most important website ever.</p>
-  </header>
-  <nav aria-label="Pages">
-    <ul id="links">
-      <li><a href="/whos-hacking-me/">Who's hacking scratchbuild.net?</a></li>
-      <li><a href="/the-ai-cve-patch-apocalypse/">The AI CVE Patch Apocalypse</a></li>
-      <li><a href="/family-photos/">Family Photos</a></li>
-    </ul>
-  </nav>
-</main>
-<button id="replay" type="button">Replay</button>
-<div id="scroll-cue" aria-hidden="true"><span>Scroll to play
-  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-</div>
-<div id="wash" aria-hidden="true"></div>
+<body class="wb theme-paper">
+<a class="wb-skip" href="#main">Skip to content</a>
+<div class="wb-container">
 
-<section id="play-runway" aria-labelledby="play-title">
-  <div class="play-stage">
-    <div class="play-copy">
-      <p class="play-kicker">Intermission</p>
-      <h2 id="play-title">Snake</h2>
-      <p class="play-sub">Eat, grow, and don't bite your own tail. It speeds up as you go.</p>
-      <dl class="play-score">
-        <div><dt>Score</dt><dd id="snake-score" aria-live="polite">0</dd></div>
-        <div><dt>Best</dt><dd id="snake-best">0</dd></div>
-      </dl>
-      <div class="play-top" id="snake-top-wrap" hidden>
-        <h3 class="play-top-title" id="snake-top-title">Top 5</h3>
-        <ol class="snake-top" id="snake-top" aria-labelledby="snake-top-title"></ol>
-      </div>
-      <p class="play-help"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to steer, swipe on touch screens, <kbd>Space</kbd> to pause.</p>
+<header class="wb-header">
+  <a class="wb-wordmark" href="/" aria-current="page">SCRATCHBUILD.NET</a>
+  <nav class="wb-nav" aria-label="Main">
+    <a href="/whos-hacking-me/">Attacks</a>
+    <a href="/the-ai-cve-patch-apocalypse/">CVEs</a>
+    <a href="/family-photos/">Photos</a>
+    <a href="/snake/">Snake</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" aria-labelledby="site-title">
+  <div class="hero-title-block">
+    <div class="dimension"><span class="tick" aria-hidden="true"></span><span class="line" aria-hidden="true"></span><span>by Steve Wilson</span><span class="line" aria-hidden="true"></span><span class="tick" aria-hidden="true"></span></div>
+    <h1 id="site-title">scratchbuild.net</h1>
+  </div>
+  <div class="hero-cols">
+    <div class="definition">
+      <p class="word"><b>scratch·build</b><i>verb</i></p>
+      <p>To build a model from raw materials instead of a kit. Everything on this site was made that way, and most of it is still running.</p>
+      <span class="stamp">THE MOST IMPORTANT WEBSITE EVER.</span>
     </div>
-    <div class="play-board-wrap" id="snake-wrap">
-      <div class="play-board" id="snake-board" role="img" aria-label="Snake game board"></div>
-      <div class="play-overlay">
-        <p id="snake-msg">Warming up…</p>
-        <form id="snake-initials" hidden>
-          <label for="snake-name">Your initials</label>
-          <div class="initials-row">
-            <input id="snake-name" name="initials" maxlength="3" required pattern="[A-Za-z]{3}"
-                   autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"
-                   title="Three letters">
-            <button type="submit">Save</button>
-          </div>
-        </form>
-        <button id="snake-btn" type="button" disabled>Play</button>
-        <ol class="snake-top" id="snake-top-mini" aria-label="Top 5"></ol>
-      </div>
-    </div>
+    <nav class="wb-card parts" aria-labelledby="parts-h">
+      <h2 id="parts-h">PARTS LIST</h2>
+      <ol>
+        <li><a href="#b01"><span class="n">01</span><span class="t">Who's hacking scratchbuild.net?</span><span class="s is-live">● LIVE</span></a></li>
+        <li><a href="#b02"><span class="n">02</span><span class="t">The AI CVE Patch Apocalypse</span><span class="s is-live">● LIVE</span></a></li>
+        <li><a href="#b03"><span class="n">03</span><span class="t">Family Photos</span><span class="s">ARCHIVE</span></a></li>
+        <li><a href="#b04"><span class="n">04</span><span class="t">Snake</span><span class="s">PLAYABLE</span></a></li>
+      </ol>
+    </nav>
   </div>
 </section>
-<script src="/snake/snake.js" defer></script>
 
-<script>
-(() => {
-  const NS = "http://www.w3.org/2000/svg";
-  const stage = document.getElementById("stage");
+<section class="log" id="log" aria-labelledby="log-h">
+  <div class="wb-section-head">
+    <h2 class="wb-h2" id="log-h">Build log</h2>
+    <span class="wb-note">4 builds · drawn to no particular scale</span>
+  </div>
 
-  // Links draw in shortly after load, one after another.
-  const LINK_START = 0.3, LINK_STEP = 0.14;
+  <article class="wb-card build" id="b01" aria-labelledby="b01-h">
+    <span class="wb-build-no" aria-hidden="true">01</span>
+    <div class="build-body">
+      <div class="build-head"><h3 id="b01-h"><a href="/whos-hacking-me/">Who's hacking scratchbuild.net?</a></h3><span class="wb-chip wb-chip--live">● Live</span></div>
+      <p>Every request that hits this server, logged, sorted and mapped, from password guessers to people looking for a stray .env file.</p>
+      <dl class="wb-spec">
+        <dt>PARTS</dt><dd>SSH and web logs, IP lookups, an attack globe</dd>
+        <dt>READOUT</dt><dd><span data-r="visits">—</span> visits · <span data-r="ips">—</span> IPs · <span data-r="networks">—</span> networks</dd>
+      </dl>
+    </div>
+    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
+      <circle cx="130" cy="80" r="62"/>
+      <ellipse cx="130" cy="80" rx="26" ry="62"/>
+      <ellipse cx="130" cy="80" rx="48" ry="62"/>
+      <ellipse cx="130" cy="80" rx="62" ry="18"/>
+      <path d="M76 52 H184 M76 108 H184"/>
+      <path class="acc" d="M88 112 Q122 6 188 64" stroke-width="2" stroke-dasharray="5 4"/>
+      <circle class="acc-fill" cx="188" cy="64" r="4"/>
+      <circle class="acc-fill" cx="88" cy="112" r="4"/>
+    </svg>
+  </article>
 
-  // Turn each link's text into an SVG label once, sized to its own text.
-  const labels = [...document.querySelectorAll("#links a")].map(a => {
-    const label = a.textContent;
-    a.setAttribute("aria-label", label);
-    a.textContent = "";
-    const s = document.createElementNS(NS, "svg");
-    s.setAttribute("aria-hidden", "true");
-    const t = document.createElementNS(NS, "text");
-    t.textContent = label;
-    s.appendChild(t);
-    a.appendChild(s);
-    return { a, s, t };
-  });
+  <article class="wb-card build" id="b02" aria-labelledby="b02-h">
+    <span class="wb-build-no" aria-hidden="true">02</span>
+    <div class="build-body">
+      <div class="build-head"><h3 id="b02-h"><a href="/the-ai-cve-patch-apocalypse/">The AI CVE Patch Apocalypse</a></h3><span class="wb-chip wb-chip--live">● Live</span></div>
+      <p>Tracks the flood of new security bugs since Claude Mythos 5 arrived on June 9, 2026, and how fast attackers use them.</p>
+      <dl class="wb-spec">
+        <dt>PARTS</dt><dd>NVD, CISA's exploited list, the headlines</dd>
+        <dt>READOUT</dt><dd>Day <span data-r="day">—</span> · <span data-r="cves">—</span> CVEs · <span data-r="ratio">—</span>× last year</dd>
+      </dl>
+    </div>
+    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
+      <path d="M30 136 H240 M30 136 V20"/>
+      <polyline points="30,118 75,116 120,119 165,115 210,117 240,116" stroke-dasharray="5 4"/>
+      <line class="faint" x1="98" y1="24" x2="98" y2="136" stroke-dasharray="2 3"/>
+      <polyline class="acc" points="30,117 70,112 98,104 130,72 165,58 200,40 240,28" stroke-width="2.5"/>
+      <text x="104" y="32">JUN 9</text>
+    </svg>
+  </article>
 
-  function sizeLinks() {
-    for (const { s, t } of labels) {
-      const b = t.getBBox();
-      const h = 52, y = 40;
-      t.setAttribute("y", y);
-      s.setAttribute("viewBox", `${b.x - 2} 0 ${b.width + 4} ${h}`);
-      s.style.width = ((b.width + 4) / h * 1.15) + "em";
-      s.style.height = "1.15em";
-      const len = Math.ceil(t.getComputedTextLength() * 6);
-      t.style.strokeDasharray = len;
-      t.style.strokeDashoffset = len;
-    }
-  }
+  <article class="wb-card build" id="b03" aria-labelledby="b03-h">
+    <span class="wb-build-no" aria-hidden="true">03</span>
+    <div class="build-body">
+      <div class="build-head"><h3 id="b03-h"><a href="/family-photos/">Family Photos</a></h3><span class="wb-chip">Archive</span></div>
+      <p>Family photographs from about 1905 to the 1970s, colorized, each dated from clues in the picture and checked against sources.</p>
+      <dl class="wb-spec">
+        <dt>PARTS</dt><dd><span data-r="photos">—</span> photographs, color, history notes</dd>
+        <dt>READOUT</dt><dd>c. 1905 → late 1960s–70s</dd>
+      </dl>
+    </div>
+    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
+      <rect x="62" y="14" width="136" height="112" transform="rotate(-4 130 70)"/>
+      <rect x="74" y="24" width="112" height="80" transform="rotate(-4 130 70)"/>
+      <g transform="rotate(-4 130 70)"><circle cx="106" cy="58" r="9"/><path d="M90 104 Q106 70 122 104"/><circle cx="134" cy="54" r="9"/><path d="M118 104 Q134 66 150 104"/><circle cx="160" cy="62" r="7"/><path d="M148 104 Q160 76 172 104"/></g>
+      <path class="acc" d="M58 20 l14 -6 M198 120 l-14 6" stroke-width="2"/>
+      <text x="98" y="150">c. 1905–15</text>
+    </svg>
+  </article>
 
-  function build() {
-    stage.classList.remove("play");
-    labels.forEach(({ a }, j) => a.parentElement.style.setProperty("--d", (LINK_START + j * LINK_STEP).toFixed(2) + "s"));
+  <article class="wb-card build" id="b04" aria-labelledby="b04-h">
+    <span class="wb-build-no" aria-hidden="true">04</span>
+    <div class="build-body">
+      <div class="build-head"><h3 id="b04-h"><a href="/snake/">Snake</a></h3><span class="wb-chip">Playable</span></div>
+      <p>An intermission. Eat, grow, and don't bite your own tail. It speeds up as you go.</p>
+      <dl class="wb-spec">
+        <dt>PARTS</dt><dd>LittleJS, a top-five scoreboard</dd>
+        <dt>READOUT</dt><dd>High score to beat: <span data-r="best">—</span></dd>
+      </dl>
+    </div>
+    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
+      <defs><pattern id="snake-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path class="faint" d="M20 0H0V20" opacity=".5"/></pattern></defs>
+      <rect x="30" y="20" width="200" height="120" fill="url(#snake-grid)" stroke="none"/>
+      <polyline points="50,110 110,110 110,70 170,70 170,90" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="acc-fill" cx="210" cy="90" r="6"/>
+    </svg>
+  </article>
+</section>
+</main>
 
-    // Restart every animation cleanly (also used by Replay).
-    void stage.offsetWidth;
-    requestAnimationFrame(() => stage.classList.add("play"));
-  }
+<footer class="wb-footer">
+  <span class="wb-footer-credit">SHEET 1 OF 5</span>
+  <span class="wb-footer-credit">SCRATCHBUILD.NET · DRAWN AND BUILT BY STEVE WILSON</span>
+  <a href="/whos-hacking-me/">SHEET 2 · ATTACKS →</a>
+</footer>
 
-  (document.fonts ? document.fonts.load('700 100px "Comfortaa"').then(() => document.fonts.ready) : Promise.resolve())
-    .catch(() => {})
-    .then(() => { sizeLinks(); build(); });
-  document.getElementById("replay").addEventListener("click", build);
-})();
-</script>
+</div>
+<script src="/assets/home.js" defer></script>
 </body>
 </html>

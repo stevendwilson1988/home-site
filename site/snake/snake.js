@@ -1,6 +1,6 @@
-// Home page "intermission": scrolling past the lake washes the page to white and a
-// game of Snake rises into view. The game runs on Frank Force's LittleJS engine
-// (https://github.com/KilledByAPixel/LittleJS, MIT), loaded on the first scroll.
+// Snake, on its own page (/snake/, sheet 5 of scratchbuild.net). The game runs on
+// Frank Force's LittleJS engine (https://github.com/KilledByAPixel/LittleJS, MIT).
+// Colors come from the page's --snake, --snake-head, --food and --grid properties.
 (() => {
   'use strict';
 
@@ -9,7 +9,6 @@
   const PX = 640;        // canvas size in css pixels before it is scaled to fit
 
   const root = document.documentElement;
-  const runway = document.getElementById('play-runway');
   const wrap = document.getElementById('snake-wrap');
   const boardEl = document.getElementById('snake-board');
   const msgEl = document.getElementById('snake-msg');
@@ -20,6 +19,7 @@
   const topLists = [document.getElementById('snake-top'), document.getElementById('snake-top-mini')];
   const initialsForm = document.getElementById('snake-initials');
   const initialsInput = document.getElementById('snake-name');
+  const readoutEl = document.getElementById('snake-readout');   // "High score to beat" on the sheet, if present
 
   // ------------------------------------------------------------ game state
   let state = 'loading';  // loading | ready | playing | paused | over
@@ -27,9 +27,7 @@
   let food = { x: 14, y: 10 }, foodBorn = 0;
   let clock = 0, acc = 0, score = 0, best = 0, shake = 0, deadAt = 0;
   let particles = [], colors, sounds;
-  let revealed = false, onScreen = false;
-  // Declared up here, not beside loadEngine(): a reload part way down the page calls loadEngine()
-  // during setup below, before the script reaches that function.
+  let inView = false, onScreen = false;   // inView: at least half the board is on screen
   let engineRequested = false;
 
   try { best = +localStorage.getItem('snake-best') || 0; } catch (e) {}
@@ -54,6 +52,7 @@
 
   function renderBoard() {
     topWrap.hidden = !board;
+    if (readoutEl) readoutEl.textContent = !board ? '—' : board[0] ? `${board[0].name}, ${board[0].score}` : 'nobody yet';
     for (const ol of topLists) {
       ol.replaceChildren();
       if (!board) continue;
@@ -116,43 +115,7 @@
       });
   });
 
-  // ------------------------------------------------------- scroll reveal
   const clamp01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
-  const ease = (a, b, v) => { const x = clamp01((v - a) / (b - a)); return x * x * (3 - 2 * x); };
-  let ticking = false;
-
-  // When the stage text and board fade in, per theme (set on <html data-theme> by the inline head script).
-  // night and frost wait for the background to finish changing; shore's text sits on a solid panel, so it comes early.
-  const REVEAL = {
-    wash:  { copy: [0.38, 0.82], board: [0.48, 0.98] },
-    night: { copy: [0.55, 0.85], board: [0.62, 0.98] },
-    frost: { copy: [0.55, 0.85], board: [0.62, 0.98] },
-    shore: { copy: [0.30, 0.60], board: [0.35, 0.70] },
-  };
-  const reveal = REVEAL[root.dataset.theme] || REVEAL.wash;
-
-  function measure() {
-    ticking = false;
-    const vh = innerHeight, r = runway.getBoundingClientRect();
-    // 0 while the runway sits below the fold, 1 once it has risen 1.4 screens
-    const t = clamp01((vh - r.top) / (vh * 1.4));
-    root.style.setProperty('--wash', ease(0.04, 0.6, t).toFixed(4));
-    root.style.setProperty('--reveal-copy', ease(...reveal.copy, t).toFixed(4));
-    root.style.setProperty('--reveal-board', ease(...reveal.board, t).toFixed(4));
-    root.style.setProperty('--cue', (1 - ease(0, 0.1, t)).toFixed(4));
-    root.classList.toggle('lights-on', t > 0.45);
-    revealed = t > 0.8;
-    if (!revealed && state === 'playing') pause();
-  }
-  function onScroll() {
-    if (!ticking) { ticking = true; requestAnimationFrame(measure); }
-    loadEngine();
-  }
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { if (!ticking) { ticking = true; requestAnimationFrame(measure); } });
-  measure();
-  if (scrollY > 0) loadEngine();             // reloaded part way down the page
-  setTimeout(loadEngine, 4000);              // or fetch it once the intro has played
 
   // ------------------------------------------------------- engine loading
   function loadEngine() {
@@ -167,7 +130,7 @@
   }
 
   function startEngine() {
-    // Game colors come from the theme's CSS custom properties; the fallbacks are the wash theme's.
+    // Game colors come from the page's CSS custom properties on <html>; the fallbacks are the blueprint palette's.
     // The board color itself is painted by CSS behind a transparent canvas, so a translucent theme board works.
     const css = getComputedStyle(root);
     const probe = document.createElement('canvas').getContext('2d');
@@ -179,10 +142,10 @@
       const [r, g, b, a = 1] = s.match(/[\d.]+/g).map(Number);
       return rgb(r / 255, g / 255, b / 255, a);
     };
-    const foodColor = cssColor('--food', '#ef7b54');
+    const foodColor = cssColor('--food', '#f0844c');
     colors = {
-      check: cssColor('--grid', '#ebf0f7'),
-      head: cssColor('--snake-head', '#12305a'), tail: cssColor('--snake', '#7d9cc4'), dead: new Color().setHex('#c3cedd'),
+      check: cssColor('--grid', '#13264a'),
+      head: cssColor('--snake-head', '#eaf2ff'), tail: cssColor('--snake', '#7db2f7'), dead: new Color().setHex('#5b7ba8'),
       food: foodColor, halo: foodColor.scale(1, 0.16), shine: rgb(1, 1, 1, 0.75),
       eye: rgb(1, 1, 1), pupil: new Color().setHex('#0b1f3b'),
     };
@@ -420,7 +383,7 @@
       // claim steering keys so the page doesn't scroll under the game
       if (code.startsWith('Arrow') || ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space'].includes(code)) e.preventDefault();
       if (code === 'Space' || code === 'KeyP' || code === 'Escape') pause();
-    } else if (revealed && ['Enter', 'NumpadEnter', 'Space', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(code)) {
+    } else if (inView && ['Enter', 'NumpadEnter', 'Space', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(code)) {
       // up/down arrows still scroll the page while the game waits
       e.preventDefault();
       start();
@@ -447,8 +410,11 @@
   if ('IntersectionObserver' in window)
     new IntersectionObserver(([en]) => {
       onScreen = en.isIntersecting;
-      if (en.intersectionRatio < 0.5) pause();
+      inView = en.intersectionRatio >= 0.5;
+      if (!inView) pause();
     }, { threshold: [0, 0.5] }).observe(wrap);
-  else onScreen = true;
+  else onScreen = inView = true;
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+  loadEngine();
 })();

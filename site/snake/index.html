@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snake · scratchbuild.net</title>
+<meta name="description" content="An intermission. Eat, grow, and don't bite your own tail. It speeds up as you go.">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0A182E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/workbench.css">
+<style>
+  /* snake.js reads these from <html> when the game starts. */
+  :root { --snake: #7DB2F7; --snake-head: #EAF2FF; --food: #F0844C; --grid: #13264A; }
+
+  .game { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; padding-bottom: 64px; }
+  .board-panel { flex: 1 1 480px; max-width: 640px; padding: clamp(12px, 2vw, 20px); }
+  .side { flex: 1 1 280px; min-width: 0; }
+
+  .play-board-wrap {
+    position: relative; width: 100%; aspect-ratio: 1;
+    overflow: hidden; border: 1.5px solid var(--rule); border-radius: 3px;
+    background: var(--bg);
+    touch-action: pan-y;
+  }
+  .play-board { position: absolute; inset: 0; }
+  .play-overlay {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    padding: 24px; text-align: center;
+    background: rgba(10, 24, 46, .72);
+    transition: opacity .45s ease var(--overlay-delay, 0s);
+  }
+  .is-playing .play-overlay { opacity: 0; pointer-events: none; transition-delay: 0s; }
+  #snake-msg { margin: 0; font: 700 22px/1.3 var(--display); }
+  #snake-btn { min-width: 140px; }
+
+  #snake-initials { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #snake-initials[hidden] { display: none; }
+  #snake-initials label { font: 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .initials-row { display: flex; gap: 8px; }
+  #snake-name {
+    width: 6.5ch; min-height: 44px; padding: 0 8px;
+    font: 500 22px var(--mono); letter-spacing: .25em; text-transform: uppercase; text-align: center;
+    color: var(--ink); background: var(--inset);
+    border: 1.5px solid var(--rule); border-radius: 4px;
+  }
+  #snake-top-mini { display: none; }
+
+  .score { display: flex; gap: 24px 32px; padding-bottom: 0; }
+  .score .wb-readout { flex: 1 1 100px; }
+  .score dd { margin: 0; }
+
+  .play-top h3, .play-help h3 { margin: 0 0 8px; font: 12px/1.3 var(--mono); letter-spacing: .12em; color: var(--muted); }
+  .play-top[hidden] { display: none; }
+  .snake-top { list-style: none; margin: 0; padding: 0; font: 15px/1.4 var(--mono); font-variant-numeric: tabular-nums; }
+  .snake-top li {
+    display: grid; grid-template-columns: 2em 1fr auto; gap: 12px; align-items: center;
+    min-height: 40px; border-bottom: 1px solid var(--row);
+  }
+  .snake-top li:last-child { border-bottom: 0; }
+  .snake-top .rank { color: var(--muted); }
+  .snake-top .who { letter-spacing: .12em; }
+  .snake-top .empty { color: var(--muted); }
+  .snake-top .is-you { color: var(--accent); }
+  .snake-top .is-you .who::after { content: " ● you"; font-size: 11px; letter-spacing: .04em; }
+
+  .play-help p { margin: 0; color: var(--text); line-height: 1.9; }
+  .play-help kbd {
+    display: inline-block; min-width: 1.9em; padding: 0 .4em;
+    font: 500 12px/1.7 var(--mono); text-align: center; color: var(--ink);
+    border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 3px; background: var(--inset);
+  }
+  @media (max-width: 640px) {
+    .board-panel { padding: 8px; }
+    #snake-msg { font-size: 19px; }
+  }
+</style>
+</head>
+<body class="wb theme-blueprint">
+<a class="wb-skip" href="#main">Skip to content</a>
+<div class="wb-container">
+
+<header class="wb-header">
+  <a class="wb-wordmark" href="/">SCRATCHBUILD.NET</a>
+  <nav class="wb-nav" aria-label="Main">
+    <a href="/whos-hacking-me/">Attacks</a>
+    <a href="/the-ai-cve-patch-apocalypse/">CVEs</a>
+    <a href="/family-photos/">Photos</a>
+    <a href="/snake/" aria-current="page">Snake</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="wb-sheet-wrap" aria-labelledby="page-title">
+  <div class="wb-sheet">
+    <span class="wb-sheet-no" aria-hidden="true">04</span>
+    <div class="wb-sheet-body">
+      <div class="wb-sheet-kicker"><span class="wb-chip">Playable</span><span class="wb-sheet-ref">BUILD 04 · SHEET 5 OF 5</span></div>
+      <h1 class="wb-sheet-title" id="page-title">Snake</h1>
+      <p class="wb-sheet-desc">An intermission. Eat, grow, and don't bite your own tail. It speeds up as you go.</p>
+      <dl class="wb-spec">
+        <dt>PARTS</dt><dd>LittleJS, a top-five scoreboard</dd>
+        <dt>READOUT</dt><dd>High score to beat: <span id="snake-readout">—</span></dd>
+      </dl>
+    </div>
+    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
+      <defs><pattern id="snake-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path class="faint" d="M20 0H0V20" opacity=".5"/></pattern></defs>
+      <rect x="30" y="20" width="200" height="120" fill="url(#snake-grid)" stroke="none"/>
+      <polyline points="50,110 110,110 110,70 170,70 170,90" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="acc-fill" cx="210" cy="90" r="6"/>
+    </svg>
+  </div>
+</section>
+
+<div class="game">
+  <section class="wb-panel board-panel" aria-label="Game board">
+    <div class="play-board-wrap" id="snake-wrap">
+      <div class="play-board" id="snake-board" role="img" aria-label="Snake game board"></div>
+      <div class="play-overlay">
+        <p id="snake-msg">Warming up…</p>
+        <form id="snake-initials" hidden>
+          <label for="snake-name">Your initials</label>
+          <div class="initials-row">
+            <input id="snake-name" name="initials" maxlength="3" required pattern="[A-Za-z]{3}"
+                   autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"
+                   title="Three letters">
+            <button class="wb-btn" type="submit">Save</button>
+          </div>
+        </form>
+        <button class="wb-btn wb-btn--solid" id="snake-btn" type="button" disabled>Play</button>
+        <ol class="snake-top" id="snake-top-mini" aria-label="Top 5"></ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="side wb-panels" style="padding-bottom:0">
+    <section class="wb-panel" aria-labelledby="score-h">
+      <span class="wb-panel-label" id="score-h">DETAIL A · SCORE</span>
+      <dl class="wb-readouts score">
+        <div class="wb-readout wb-readout--accent"><dt class="wb-readout-label">Score</dt><dd class="wb-readout-value" id="snake-score" aria-live="polite">0</dd></div>
+        <div class="wb-readout wb-readout--data2"><dt class="wb-readout-label">Your best</dt><dd class="wb-readout-value" id="snake-best">0</dd></div>
+      </dl>
+    </section>
+    <section class="wb-panel play-top" id="snake-top-wrap" aria-labelledby="snake-top-title" hidden>
+      <span class="wb-panel-label">DETAIL B</span>
+      <h2 id="snake-top-title">Top 5</h2>
+      <ol class="snake-top" id="snake-top" aria-labelledby="snake-top-title"></ol>
+    </section>
+    <section class="wb-panel play-help" aria-labelledby="help-h">
+      <span class="wb-panel-label">DETAIL C</span>
+      <h2 id="help-h">Controls</h2>
+      <p><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to steer, swipe on touch screens, <kbd>Space</kbd> to pause.</p>
+    </section>
+  </div>
+</div>
+</main>
+
+<footer class="wb-footer">
+  <a href="/family-photos/">← SHEET 4 · PHOTOS</a>
+  <span class="wb-footer-credit">SCRATCHBUILD.NET · DRAWN AND BUILT BY STEVE WILSON</span>
+  <a href="/">SHEET 1 · HOME →</a>
+</footer>
+
+</div>
+<script src="/snake/snake.js" defer></script>
+</body>
+</html>
