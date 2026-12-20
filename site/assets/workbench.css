@@ -318,7 +318,13 @@
   .wb-sheet { gap: 16px 24px; }
   .wb-sheet-no { font-size: 64px; }
   .wb-sheet-desc { font-size: 17px; }
-  .wb-readout-value { font-size: 36px; }
+  .wb-readouts { gap: 20px; }
+  .wb-readout { flex-basis: 40%; }
+  .wb-readout-value { font-size: 30px; }
+  .wb-readout-sub { font-size: 13px; }
+  /* three equal buttons; a long label wraps inside its button */
+  .wb-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
+  .wb-seg button { padding: 4px 8px; line-height: 1.25; }
   .wb-h2 { font-size: 28px; }
   .wb-footer { flex-direction: column; align-items: flex-start; }
   .wb-footer-credit { order: 3; padding: 8px 0; }
