@@ -5,7 +5,7 @@
 #   - nginx-snake-scores.conf        -> /etc/nginx/snippets/snake-scores.conf
 #   - nginx-snake-scores-limit.conf  -> /etc/nginx/conf.d/snake-scores-limit.conf
 #   - includes the snippet in both server blocks of sites-available/default that serve /var/www/html
-# Anything replaced is first copied to <file>.bak-<stamp>. scores.db and secret are never touched.
+# Anything replaced is first copied to <file>.bak-<stamp>. data/ (scores.db and secret) is never touched.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")"
 
@@ -30,7 +30,10 @@ put() {  # put <src> <dest> <owner> <mode>: install only if different, backing u
   changed=1
 }
 
+# The service runs as its own user, which can only write to data/.
+id snake-scores &>/dev/null || sudo useradd --system --user-group --no-create-home --home-dir /nonexistent --shell /usr/sbin/nologin snake-scores
 sudo install -d -o ubuntu -g ubuntu -m 755 "$APP"
+sudo install -d -o snake-scores -g snake-scores -m 755 "$APP/data"
 changed=0; put app.py "$APP/app.py" ubuntu 644; app_changed=$changed
 changed=0; put snake-scores.service "$UNIT" root 644; unit_changed=$changed
 changed=0

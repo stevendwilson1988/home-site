@@ -32,7 +32,7 @@ How it works:
 
 The top 5 beside the Snake board (and the home page's "high score to beat") is shared by every visitor. Players enter 3-letter initials when a score makes the board, and each set of initials keeps only its best score.
 
-- `server/app.py`: a small Flask app (`snake-scores` systemd service on 127.0.0.1:5003). Scores are kept in `/opt/snake-scores/scores.db`.
+- `server/app.py`: a small Flask app (`snake-scores` systemd service on 127.0.0.1:5003). It runs as its own `snake-scores` user, which can only write to `/opt/snake-scores/data`, where `scores.db` is.
 - nginx proxies `/snake/api/` to it with a per-visitor rate limit (`server/nginx-snake-scores*.conf`).
 - The game asks for a signed token when each game starts and submits its score with it. The server checks that the initials are 3 letters and the score fits the board. It also rejects a score that came in faster than the game can play, and a token used twice. Even so, the game runs in the browser, so this is an honor system, not real anti-cheat.
 - If the service is down, the board hides itself and the game plays as usual.
@@ -47,4 +47,4 @@ Run the tests alone:
 
 Remove a score:
 
-    python3 -c "import sqlite3; c = sqlite3.connect('/opt/snake-scores/scores.db'); c.execute(\"DELETE FROM scores WHERE name='ABC'\"); c.commit()"
+    sudo -u snake-scores python3 -c "import sqlite3; c = sqlite3.connect('/opt/snake-scores/data/scores.db'); c.execute(\"DELETE FROM scores WHERE name='ABC'\"); c.commit()"
