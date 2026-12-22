@@ -11,7 +11,9 @@ Everything under `site/` is published. Everything else in the repo is never depl
 - `site/snake/snake.js`: the Snake game, built on [LittleJS](https://github.com/KilledByAPixel/LittleJS) (MIT, see `site/snake/LITTLEJS-LICENSE.txt`)
 - `site/snake/littlejs.min.js`: the LittleJS engine
 - `server/`: the Snake top-5 leaderboard backend (not part of `site/`, so `deploy.sh` never publishes it)
-- `site/favicon.*`, `site/apple-touch-icon.png`: icons. `site/lake.jpg` is the old home page's photo, no longer used
+- `site/favicon.*`, `site/apple-touch-icon.png`: icons.
+
+- `server/nginx-security-headers.conf`: the security headers for the home, Snake and photo pages, installed by hand as `/etc/nginx/snippets/scratchbuild-security-headers.conf`. Its policy allows no inline scripts, and scripts only from this site and Cloudflare Web Analytics
 
 ## Deploy
 
