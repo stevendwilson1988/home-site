@@ -1,0 +1,63 @@
+/* The home page: the lab from the front, with the KVM on a cart. room.js draws the room behind this layout.
+   On phones the KVM comes first and fills the screen. The rest of the look is in lab.css. */
+main { max-width: none; padding-inline: 0; }
+.word i { font-style: normal; margin: 0 .16em; }
+@media (hover: none), (max-width: 860px) { .hint { display: none; } }
+.room { position: relative; height: max(100svh, 680px); max-height: 1000px; overflow: hidden; }
+.name-sign { position: absolute; left: 192px; top: 164px; color: #5E5038; }
+.name-sign h1 { font-weight: 900; font-size: clamp(38px, 4.1vw, 64px); line-height: .95; letter-spacing: -.03em; }
+.name-sign p { font-weight: 700; font-size: 19px; line-height: 1.2; margin-top: 2px; }
+
+.monitor { position: absolute; left: 36px; bottom: 26px; width: min(41vw, 640px); padding: 20px 20px 36px; background: #BEB08B; border: 6px solid #26221C; box-shadow: inset 6px 6px 0 #D8CBA8, inset -6px -6px 0 #978A67; }
+.screen { background: #15180F; border: 6px solid #4F4B43; color: #F2F0DF; font: 24px/1.15 var(--kvm); padding: 14px 12px 12px; }
+.notice { padding: 0 10px 12px; overflow-wrap: anywhere; }
+.screen a { display: grid; grid-template-columns: 38px 1fr auto; padding: 7px 10px 8px; text-decoration: none; column-gap: 6px; }
+.screen a b { font-weight: 400; font-size: 42px; line-height: .9; }
+.screen .name { font-size: 42px; line-height: .9; }
+.screen .up { font-size: 28px; }
+.screen .up[data-state="up"] { color: #17D35A; }
+.screen .read { grid-column: 2 / -1; }
+.screen a.sel { background: #1668FF; color: #fff; }
+.screen a.sel .up { color: #fff; }
+.screen a:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.onnow { padding: 12px 10px 0; }
+.onnow .hint { color: #B9B49E; }
+
+.racks { position: absolute; left: calc(36px + min(41vw, 640px) + 28px); right: 236px; bottom: 27%; height: 45%; display: flex; gap: 10px; }
+.racks li { flex: 1 1 0; max-width: 128px; position: relative; }
+.rack a { position: absolute; inset: -46px 0 0; cursor: pointer; }
+.rack span { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 34px; height: 34px; background: #B8A87F; color: #26221C; font-weight: 900; font-size: 24px; line-height: 38px; text-align: center; }
+.rack.sel span { background: #26221C; color: #fff; }
+
+.below { font-size: 18px; background: #CDBE97; border-top: 14px solid #4A4237; padding: 64px 36px; display: grid; grid-template-columns: minmax(280px, 5fr) 8fr; gap: 48px 72px; max-width: 1440px; margin: auto; }
+.word b { font-weight: 900; font-size: 34px; letter-spacing: .01em; }
+.def p + p { margin-top: 14px; font-size: 21px; max-width: 32em; }
+.def .stamp { font-weight: 900; }
+.def .key { font-size: 17px; color: var(--soft); }
+.builds { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 48px; }
+.builds h2 { font-size: 24px; line-height: 1.2; font-weight: 900; margin-bottom: 8px; }
+.builds a { text-underline-offset: 4px; }
+.builds .parts, .builds .lights { margin-top: 8px; color: var(--soft); font-size: 16px; }
+
+@media (max-width: 1180px) {
+  .racks { right: 20px; } .racks .wrap:last-child { display: none; }
+  .monitor { padding-bottom: 48px; }
+  .name-sign { left: 64px; top: auto; bottom: 40px; z-index: 1; display: flex; align-items: baseline; gap: 10px; }
+  .name-sign h1 { font-size: 26px; } .name-sign p { font-size: 16px; }
+}
+@media (max-width: 860px) {
+  .room { height: auto; max-height: none; overflow: hidden; display: flex; flex-direction: column; }
+  .monitor { position: relative; inset: auto; width: 100%; min-height: 100svh; padding: 8px 8px 48px; border-width: 4px; box-shadow: none; display: flex; order: 0; }
+  .screen { flex: 1; display: flex; flex-direction: column; padding: 14px 6px; border-width: 4px; }
+  .screen nav, .screen ol { flex: 1; display: flex; flex-direction: column; }
+  .screen li { flex: 1; display: flex; }
+  .screen a { flex: 1; align-content: center; }
+  .screen a b, .screen .name { font-size: 52px; }
+  /* the site's name becomes the plate on the monitor */
+  .name-sign { left: 16px; bottom: auto; top: calc(100svh - 42px); }
+  .name-sign h1 { font-size: 27px; } .name-sign p { font-size: 16px; }
+  .racks { position: relative; inset: auto; order: 2; height: 250px; margin: 160px 12px 150px; gap: 6px; }
+  .rack span { width: 26px; height: 26px; font-size: 19px; line-height: 30px; }
+  .below { grid-template-columns: 1fr; padding: 40px 20px; }
+  .builds { grid-template-columns: 1fr; }
+}

@@ -1,4 +1,4 @@
-// Snake, on its own page (/snake/, sheet 5 of scratchbuild.net). The game runs on
+// Snake, on its own page (/snake/). The game runs on
 // Frank Force's LittleJS engine (https://github.com/KilledByAPixel/LittleJS, MIT).
 // Colors come from the page's --snake, --snake-head, --food and --grid properties.
 (() => {
@@ -19,7 +19,7 @@
   const topLists = [document.getElementById('snake-top'), document.getElementById('snake-top-mini')];
   const initialsForm = document.getElementById('snake-initials');
   const initialsInput = document.getElementById('snake-name');
-  const readoutEl = document.getElementById('snake-readout');   // "High score to beat" on the sheet, if present
+  const readoutEl = document.getElementById('snake-readout');   // "High score to beat" at the top of the page, if present
 
   // ------------------------------------------------------------ game state
   let state = 'loading';  // loading | ready | playing | paused | over
@@ -130,7 +130,7 @@
   }
 
   function startEngine() {
-    // Game colors come from the page's CSS custom properties on <html>; the fallbacks are the blueprint palette's.
+    // Game colors come from the page's CSS custom properties on <html>; the fallbacks are the lab palette's.
     // The board color itself is painted by CSS behind a transparent canvas, so a translucent theme board works.
     const css = getComputedStyle(root);
     const probe = document.createElement('canvas').getContext('2d');
@@ -142,12 +142,12 @@
       const [r, g, b, a = 1] = s.match(/[\d.]+/g).map(Number);
       return rgb(r / 255, g / 255, b / 255, a);
     };
-    const foodColor = cssColor('--food', '#f0844c');
+    const foodColor = cssColor('--food', '#1668ff');
     colors = {
-      check: cssColor('--grid', '#13264a'),
-      head: cssColor('--snake-head', '#eaf2ff'), tail: cssColor('--snake', '#7db2f7'), dead: new Color().setHex('#5b7ba8'),
+      check: cssColor('--grid', '#1f2318'),
+      head: cssColor('--snake-head', '#f2f0df'), tail: cssColor('--snake', '#17d35a'), dead: new Color().setHex('#77745f'),
       food: foodColor, halo: foodColor.scale(1, 0.16), shine: rgb(1, 1, 1, 0.75),
-      eye: rgb(1, 1, 1), pupil: new Color().setHex('#0b1f3b'),
+      eye: rgb(1, 1, 1), pupil: new Color().setHex('#15180f'),
     };
     // zzfx: volume, randomness, frequency, attack, sustain, release, shape, shapeCurve, slide, deltaSlide, pitchJump, pitchJumpTime
     sounds = {

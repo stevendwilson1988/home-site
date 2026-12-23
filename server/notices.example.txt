@@ -1,0 +1,6 @@
+# Notices for the KVM screen on the home page. One per line, newest first, each starting with its date:
+#
+#   YYYY-MM-DD What you want to say.
+#
+# Only the top one shows, with the date in front and "— Steve" after it. Lines starting with # are ignored.
+# With no notice in here, the screen shows none.

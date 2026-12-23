@@ -1,19 +1,37 @@
 # home-site
 
-The home page served from `/var/www/html`, the Snake page, and the stylesheet every page on scratchbuild.net shares.
+The home page served from `/var/www/html`, the Snake page, and the look every page on scratchbuild.net shares.
+
+The site is Steve's old server lab, seen remotely. The home page is the room; every other page is the machine you connected to. Bright blue, green and pink are only for things that are running, pink is only for attackers, and nothing is ever made up: a feed that fails shows `—`, "down" and dark lights.
 
 Everything under `site/` is published. Everything else in the repo is never deployed.
 
-- `site/index.html`: the home page (sheet 1): the parts list and the build log of the four builds
-- `site/assets/home.js`: the home page's live readouts, each read from that build's own public API (`—` if a request fails)
-- `site/assets/workbench.css`: the shared "Workbench" design: fonts, the paper and blueprint themes, header, build sheet, panels, readouts and footer. Also loaded by whos-hacking-me, the-ai-cve-patch-apocalypse and family-photos as `/assets/workbench.css`, so a change here changes every page
-- `site/snake/index.html`: the Snake page (sheet 5), at `/snake/`
+- `site/index.html`: the home page: the KVM list, the room, and a line on each machine
+- `site/assets/lab.css`: the shared look: colors, fonts, the header strip, panels, readouts and footer. Also loaded by whos-hacking-me, attack-globe, the-ai-cve-patch-apocalypse and family-photos, so a change here changes every page
+- `site/assets/lab.js`: the live state of the lab, read from each project's public feeds: status, numbers, who's on, the notice
+- `site/assets/pixels.js`: the pixel drawing: racks, cables, blankets, floor
+- `site/assets/room.js`, `room.css`: the home page only
+- `site/assets/strip.js`: the wall and KVM strip across the top of every other page
+- `site/assets/globe.png`: a still of the attack globe, for the Attacks page
+- `site/assets/workbench.css`: the old blueprint design. Nothing uses it once every page has switched, and then it can go
+- `site/snake/index.html`: the Snake page, at `/snake/`
+
+Pages name these files with a date (`lab.css?v=20261223`) because Cloudflare keeps copies. After changing one, change that date everywhere it appears, including the imports inside `room.js`, `strip.js` and whos-hacking-me's `charts.js`.
+
 - `site/snake/snake.js`: the Snake game, built on [LittleJS](https://github.com/KilledByAPixel/LittleJS) (MIT, see `site/snake/LITTLEJS-LICENSE.txt`)
 - `site/snake/littlejs.min.js`: the LittleJS engine
 - `server/`: the Snake top-5 leaderboard backend (not part of `site/`, so `deploy.sh` never publishes it)
 - `site/favicon.*`, `site/apple-touch-icon.png`: icons.
 
 - `server/nginx-security-headers.conf`: the security headers for the home, Snake and photo pages, installed by hand as `/etc/nginx/snippets/scratchbuild-security-headers.conf`. Its policy allows no inline scripts, and scripts only from this site and Cloudflare Web Analytics
+
+## Notices on the KVM
+
+`/var/www/html/notices.txt` holds the notices, one per line, newest first: `2026-12-23 What you want to say.` The home page shows the top one with its date, signed "— Steve". To write one:
+
+    sudo nano /var/www/html/notices.txt
+
+It takes effect on the next page load. An empty file means no notice. The file isn't in this repo, so a deploy never overwrites it; `server/notices.example.txt` is the starting copy.
 
 ## Deploy
 
