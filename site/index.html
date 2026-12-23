@@ -8,203 +8,61 @@
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#F4F0E6">
+<meta name="theme-color" content="#C3BEAA">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/workbench.css">
-<style>
-  .hero { padding: 64px 0; }
-  .hero-title-block { display: inline-flex; flex-direction: column; gap: 6px; max-width: 100%; }
-  /* Dimension line: tick, line, label, line, tick, spanning the title's width */
-  .dimension { display: flex; align-items: center; gap: 10px; font: 13px var(--mono); color: var(--muted); }
-  .dimension .line { flex: 1; height: 1px; background: var(--rule); }
-  .dimension .tick { flex: none; width: 1.5px; height: 14px; background: var(--rule); }
-  .hero h1 {
-    margin: 0;
-    font: 700 clamp(36px, 8vw, 112px)/1 var(--display);
-    letter-spacing: -.035em;
-    overflow-wrap: anywhere;
-  }
-  .hero-cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 64px; margin-top: 44px; }
-  .definition { flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-  .definition .word { display: flex; align-items: baseline; gap: 12px; margin: 0; }
-  .definition .word b { font: 700 26px var(--display); }
-  .definition .word i { font: normal 13px var(--mono); color: var(--muted); }
-  .definition p { margin: 0; font-size: 19px; line-height: 1.55; color: var(--text); }
-  .stamp {
-    margin-top: 14px; display: inline-block; transform: rotate(-3deg);
-    padding: 8px 14px; border: 2px solid var(--accent); border-radius: 4px;
-    color: var(--accent); font: 500 13px var(--mono); letter-spacing: .12em;
-  }
-  .parts { flex: 1 1 420px; min-width: 0; padding: 20px 24px; }
-  .parts h2 { margin: 0 0 8px; font: 500 12px var(--mono); letter-spacing: .12em; color: var(--muted); }
-  .parts ol { list-style: none; margin: 0; padding: 0; }
-  .parts a {
-    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px;
-    min-height: 48px; padding: 4px 0;
-    border-bottom: 1px dashed var(--row);
-    color: var(--ink); text-decoration: none;
-  }
-  .parts li:last-child a { border-bottom: 0; }
-  .parts a:hover { background: var(--hover); }
-  .parts a:hover .t { text-decoration: underline; }
-  .parts .n { font: 13px var(--mono); color: var(--muted); }
-  .parts .t { font-weight: 500; }
-  .parts .s { font: 12px var(--mono); color: var(--muted); letter-spacing: .04em; }
-  .parts .s.is-live { color: var(--accent); }
-
-  .log { display: flex; flex-direction: column; gap: 20px; padding-bottom: 72px; scroll-margin-top: 16px; }
-  .log .wb-section-head { margin-bottom: 0; padding-bottom: 8px; }
-  .build { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 32px; scroll-margin-top: 16px; }
-  .build .wb-build-no { flex: 0 0 88px; font-size: 64px; }
-  .build-body { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-  .build-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-  .build h3 { margin: 0; font: 700 26px/1.2 var(--display); }
-  .build h3 a { display: inline-block; padding: 7px 0; color: var(--ink); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-  .build h3 a:hover { color: var(--link); }
-  .build p { margin: 0; color: var(--text); }
-  @media (max-width: 640px) {
-    .hero { padding: 40px 0 48px; }
-    .hero-cols { margin-top: 32px; }
-    .definition p { font-size: 17px; }
-    .stamp { font-size: 12px; letter-spacing: .1em; }
-    .parts { padding: 16px 18px; }
-    .build .wb-build-no { flex-basis: auto; font-size: 48px; }
-  }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&family=VT323&display=swap">
+<link rel="stylesheet" href="/assets/lab.css?v=20261223">
+<link rel="stylesheet" href="/assets/room.css?v=20261223">
 </head>
-<body class="wb theme-paper">
-<a class="wb-skip" href="#main">Skip to content</a>
-<div class="wb-container">
-
-<header class="wb-header">
-  <a class="wb-wordmark" href="/" aria-current="page">SCRATCHBUILD.NET</a>
-  <nav class="wb-nav" aria-label="Main">
-    <a href="/whos-hacking-me/">Attacks</a>
-    <a href="/the-ai-cve-patch-apocalypse/">CVEs</a>
-    <a href="/family-photos/">Photos</a>
-    <a href="/snake/">Snake</a>
-  </nav>
-</header>
-
+<body>
+<a class="skip" href="#kvm">Skip to the machine list</a>
 <main id="main">
-<section class="hero" aria-labelledby="site-title">
-  <div class="hero-title-block">
-    <div class="dimension"><span class="tick" aria-hidden="true"></span><span class="line" aria-hidden="true"></span><span>by Steve Wilson</span><span class="line" aria-hidden="true"></span><span class="tick" aria-hidden="true"></span></div>
-    <h1 id="site-title">scratchbuild.net</h1>
-  </div>
-  <div class="hero-cols">
-    <div class="definition">
-      <p class="word"><b>scratch·build</b><i>verb</i></p>
-      <p>To build a model from raw materials instead of a kit. Everything on this site was made that way, and most of it is still running.</p>
-      <span class="stamp">THE MOST IMPORTANT WEBSITE EVER.</span>
+<section class="room" id="room">
+  <canvas class="pixels" aria-hidden="true"></canvas>
+  <div class="name-sign"><h1>scratchbuild.net</h1><p>by Steve Wilson</p></div>
+
+  <div class="monitor" id="kvm">
+    <div class="screen">
+      <p class="notice" id="notice" hidden></p>
+      <nav aria-label="Machines">
+        <ol>
+          <li><a data-machine href="/whos-hacking-me/"><b>1</b><span class="name">Attacks</span><span class="up" data-up="1">checking</span><span class="read"><span data-r="visits">—</span> visits, <span data-r="ips">—</span> IPs, <span data-r="networks">—</span> networks</span></a></li>
+          <li><a data-machine href="/the-ai-cve-patch-apocalypse/"><b>2</b><span class="name">CVEs</span><span class="up" data-up="2">checking</span><span class="read">Day <span data-r="day">—</span>, <span data-r="cves">—</span> CVEs, <span data-r="ratio">—</span>× last year</span></a></li>
+          <li><a data-machine href="/family-photos/"><b>3</b><span class="name">Photos</span><span class="up" data-up="3">checking</span><span class="read"><span data-r="photos">—</span> photographs, c. 1905 to the 1970s</span></a></li>
+          <li><a data-machine href="/snake/"><b>4</b><span class="name">Snake</span><span class="up" data-up="4">checking</span><span class="read">High score to beat: <span data-r="best">—</span></span></a></li>
+        </ol>
+      </nav>
+      <div class="onnow">
+        <p>On now: <span data-r="on">—</span></p>
+        <p class="hint">Press 1 to 4, or arrows and Enter.</p>
+      </div>
     </div>
-    <nav class="wb-card parts" aria-labelledby="parts-h">
-      <h2 id="parts-h">PARTS LIST</h2>
-      <ol>
-        <li><a href="#b01"><span class="n">01</span><span class="t">Who's hacking scratchbuild.net?</span><span class="s is-live">● LIVE</span></a></li>
-        <li><a href="#b02"><span class="n">02</span><span class="t">The AI CVE Patch Apocalypse</span><span class="s is-live">● LIVE</span></a></li>
-        <li><a href="#b03"><span class="n">03</span><span class="t">Family Photos</span><span class="s">ARCHIVE</span></a></li>
-        <li><a href="#b04"><span class="n">04</span><span class="t">Snake</span><span class="s">PLAYABLE</span></a></li>
-      </ol>
-    </nav>
   </div>
+
+  <ul class="racks" aria-hidden="true">
+    <li class="rack"><a href="/whos-hacking-me/" tabindex="-1"></a><span>1</span></li><li class="rack"><a href="/the-ai-cve-patch-apocalypse/" tabindex="-1"></a><span>2</span></li><li class="rack"><a href="/family-photos/" tabindex="-1"></a><span>3</span></li><li class="rack"><a href="/snake/" tabindex="-1"></a><span>4</span></li>
+    <li class="wrap"></li><li class="wrap"></li>
+  </ul>
 </section>
 
-<section class="log" id="log" aria-labelledby="log-h">
-  <div class="wb-section-head">
-    <h2 class="wb-h2" id="log-h">Build log</h2>
-    <span class="wb-note">4 builds · drawn to no particular scale</span>
+<section class="below" aria-label="About the machines">
+  <div class="def">
+    <p class="word"><b>scratch<i>·</i>build</b> verb</p>
+    <p>To build a model from raw materials instead of a kit. Everything on this site was made that way, and most of it is still running.</p>
+    <p class="stamp">The most important website ever.</p>
+    <p class="key">The cables overhead are the last 24 hours of visitors, lit blue while they're on. The green one is you. The striped ones on the floor are attackers. They aren't plugged into anything.</p>
+    <p class="key">The racks under the blankets aren't finished.</p>
   </div>
-
-  <article class="wb-card build" id="b01" aria-labelledby="b01-h">
-    <span class="wb-build-no" aria-hidden="true">01</span>
-    <div class="build-body">
-      <div class="build-head"><h3 id="b01-h"><a href="/whos-hacking-me/">Who's hacking scratchbuild.net?</a></h3><span class="wb-chip wb-chip--live">● Live</span></div>
-      <p>Every request that hits this server, logged, sorted and mapped, from password guessers to people looking for a stray .env file.</p>
-      <dl class="wb-spec">
-        <dt>PARTS</dt><dd>SSH and web logs, IP lookups, an attack globe</dd>
-        <dt>READOUT</dt><dd><span data-r="visits">—</span> visits · <span data-r="ips">—</span> IPs · <span data-r="networks">—</span> networks</dd>
-      </dl>
-    </div>
-    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
-      <circle cx="130" cy="80" r="62"/>
-      <ellipse cx="130" cy="80" rx="26" ry="62"/>
-      <ellipse cx="130" cy="80" rx="48" ry="62"/>
-      <ellipse cx="130" cy="80" rx="62" ry="18"/>
-      <path d="M76 52 H184 M76 108 H184"/>
-      <path class="acc" d="M88 112 Q122 6 188 64" stroke-width="2" stroke-dasharray="5 4"/>
-      <circle class="acc-fill" cx="188" cy="64" r="4"/>
-      <circle class="acc-fill" cx="88" cy="112" r="4"/>
-    </svg>
-  </article>
-
-  <article class="wb-card build" id="b02" aria-labelledby="b02-h">
-    <span class="wb-build-no" aria-hidden="true">02</span>
-    <div class="build-body">
-      <div class="build-head"><h3 id="b02-h"><a href="/the-ai-cve-patch-apocalypse/">The AI CVE Patch Apocalypse</a></h3><span class="wb-chip wb-chip--live">● Live</span></div>
-      <p>Tracks the flood of new security bugs since Claude Mythos 5 arrived on June 9, 2026, and how fast attackers use them.</p>
-      <dl class="wb-spec">
-        <dt>PARTS</dt><dd>NVD, CISA's exploited list, the headlines</dd>
-        <dt>READOUT</dt><dd>Day <span data-r="day">—</span> · <span data-r="cves">—</span> CVEs · <span data-r="ratio">—</span>× last year</dd>
-      </dl>
-    </div>
-    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
-      <path d="M30 136 H240 M30 136 V20"/>
-      <polyline points="30,118 75,116 120,119 165,115 210,117 240,116" stroke-dasharray="5 4"/>
-      <line class="faint" x1="98" y1="24" x2="98" y2="136" stroke-dasharray="2 3"/>
-      <polyline class="acc" points="30,117 70,112 98,104 130,72 165,58 200,40 240,28" stroke-width="2.5"/>
-      <text x="104" y="32">JUN 9</text>
-    </svg>
-  </article>
-
-  <article class="wb-card build" id="b03" aria-labelledby="b03-h">
-    <span class="wb-build-no" aria-hidden="true">03</span>
-    <div class="build-body">
-      <div class="build-head"><h3 id="b03-h"><a href="/family-photos/">Family Photos</a></h3><span class="wb-chip">Archive</span></div>
-      <p>Family photographs from about 1905 to the 1970s, colorized, each dated from clues in the picture and checked against sources.</p>
-      <dl class="wb-spec">
-        <dt>PARTS</dt><dd><span data-r="photos">—</span> photographs, color, history notes</dd>
-        <dt>READOUT</dt><dd>c. 1905 → late 1960s–70s</dd>
-      </dl>
-    </div>
-    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
-      <rect x="62" y="14" width="136" height="112" transform="rotate(-4 130 70)"/>
-      <rect x="74" y="24" width="112" height="80" transform="rotate(-4 130 70)"/>
-      <g transform="rotate(-4 130 70)"><circle cx="106" cy="58" r="9"/><path d="M90 104 Q106 70 122 104"/><circle cx="134" cy="54" r="9"/><path d="M118 104 Q134 66 150 104"/><circle cx="160" cy="62" r="7"/><path d="M148 104 Q160 76 172 104"/></g>
-      <path class="acc" d="M58 20 l14 -6 M198 120 l-14 6" stroke-width="2"/>
-      <text x="98" y="150">c. 1905–15</text>
-    </svg>
-  </article>
-
-  <article class="wb-card build" id="b04" aria-labelledby="b04-h">
-    <span class="wb-build-no" aria-hidden="true">04</span>
-    <div class="build-body">
-      <div class="build-head"><h3 id="b04-h"><a href="/snake/">Snake</a></h3><span class="wb-chip">Playable</span></div>
-      <p>An intermission. Eat, grow, and don't bite your own tail. It speeds up as you go.</p>
-      <dl class="wb-spec">
-        <dt>PARTS</dt><dd>LittleJS, a top-five scoreboard</dd>
-        <dt>READOUT</dt><dd>High score to beat: <span data-r="best">—</span></dd>
-      </dl>
-    </div>
-    <svg class="wb-drawing" viewBox="0 0 260 160" aria-hidden="true">
-      <defs><pattern id="snake-grid" width="20" height="20" patternUnits="userSpaceOnUse"><path class="faint" d="M20 0H0V20" opacity=".5"/></pattern></defs>
-      <rect x="30" y="20" width="200" height="120" fill="url(#snake-grid)" stroke="none"/>
-      <polyline points="50,110 110,110 110,70 170,70 170,90" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle class="acc-fill" cx="210" cy="90" r="6"/>
-    </svg>
-  </article>
+  <div class="builds">
+    <article><h2><a href="/whos-hacking-me/">Who's hacking scratchbuild.net?</a></h2><p>Every request that hits this server, logged, sorted and mapped, from password guessers to people looking for a stray .env file.</p><p class="parts">Parts: SSH and web logs, IP lookups, an attack globe</p><p class="lights">On the rack: 24 drive bays, one per hour. Pink means someone tried something: <span data-r="attempts">—</span> attempts in 24 hours.</p></article>
+    <article><h2><a href="/the-ai-cve-patch-apocalypse/">The AI CVE Patch Apocalypse</a></h2><p>Tracks the flood of new security bugs since Claude Mythos 5 arrived on June 9, 2026, and how fast attackers use them.</p><p class="parts">Parts: NVD, CISA's exploited list, the headlines</p><p class="lights">On the rack: one column per week, newest on the right. Taller means more CVEs.</p></article>
+    <article><h2><a href="/family-photos/">Family Photos</a></h2><p>Family photographs from about 1905 to the 1970s, colorized, each dated from clues in the picture and checked against sources.</p><p class="parts">Parts: <span data-r="photos">—</span> photographs, color, history notes</p><p class="lights">On the rack: one slot per photograph.</p></article>
+    <article><h2><a href="/snake/">Snake</a></h2><p>An intermission. Eat, grow, and don't bite your own tail. It speeds up as you go.</p><p class="parts">Parts: LittleJS, a top-five scoreboard</p><p class="lights">On the rack: five bars, the top five scores.</p></article>
+  </div>
 </section>
 </main>
-
-<footer class="wb-footer">
-  <span class="wb-footer-credit">SHEET 1 OF 5</span>
-  <span class="wb-footer-credit">SCRATCHBUILD.NET · DRAWN AND BUILT BY STEVE WILSON</span>
-  <a href="/whos-hacking-me/">SHEET 2 · ATTACKS →</a>
-</footer>
-
-</div>
-<script src="/assets/home.js" defer></script>
+<footer class="foot">Built by Steve Wilson</footer>
+<script type="module" src="/assets/room.js?v=20261223"></script>
 </body>
 </html>
